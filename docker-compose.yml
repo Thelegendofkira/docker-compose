@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  # Database Service
+  postgres:
+    image: postgres:latest
+    container_name: my-postgres
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: mysecretpassword
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      # This named volume persists your data even if containers go down
+      - postgres_data:/var/lib/postgresql/data
+
+  # Your Node.js Application
+  user_project_1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: user_project_1
+    ports:
+      - "3000:3000"
+    environment:
+   
+      - DATABASE_URL=postgresql://postgres:mysecretpassword@postgres:5432/postgres
+    depends_on:
+      - postgres
+
+# Define the volume for persistence
+volumes:
+  postgres_data:
